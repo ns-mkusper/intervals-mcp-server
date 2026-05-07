@@ -267,7 +267,7 @@ async def get_activity_streams(
 
     # Call the Intervals.icu API
     result = await make_intervals_request(
-        url=f"/activity/{activity_id}/streams",
+        url=f"/activity/{activity_id}/streams.json",
         api_key=api_key,
         params=params,
     )

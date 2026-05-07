@@ -275,7 +275,10 @@ def test_get_activity_streams(monkeypatch):
         },
     ]
 
-    async def fake_request(*_args, **_kwargs):
+    request_kwargs = {}
+
+    async def fake_request(*_args, **kwargs):
+        request_kwargs.update(kwargs)
         return sample_streams
 
     # Patch in both api.client and tools modules to ensure it works
@@ -289,6 +292,7 @@ def test_get_activity_streams(monkeypatch):
     assert "watts" in result
     assert "heartrate" in result
     assert "Data Points: 11" in result
+    assert request_kwargs["url"] == "/activity/i107537962/streams.json"
 
 
 def test_add_or_update_event(monkeypatch):
