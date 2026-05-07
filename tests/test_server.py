@@ -295,6 +295,32 @@ def test_get_activity_streams(monkeypatch):
     assert request_kwargs["url"] == "/activity/i107537962/streams.json"
 
 
+def test_get_activity_details_source_restricted(monkeypatch):
+    """
+    Test source-restricted activities return the Intervals API note instead of a zeroed summary.
+    """
+    sample = {
+        "id": "18412495594",
+        "start_date_local": "2026-05-06T23:52:21",
+        "source": "STRAVA",
+        "_note": "STRAVA activities are not available via the API",
+    }
+
+    async def fake_request(*_args, **_kwargs):
+        return sample
+
+    monkeypatch.setattr("intervals_mcp_server.api.client.make_intervals_request", fake_request)
+    monkeypatch.setattr(
+        "intervals_mcp_server.tools.activities.make_intervals_request", fake_request
+    )
+
+    result = asyncio.run(get_activity_details("18412495594"))
+    assert "source-restricted" in result
+    assert "STRAVA" in result
+    assert "STRAVA activities are not available via the API" in result
+    assert "Distance: 0 meters" not in result
+
+
 def test_add_or_update_event(monkeypatch):
     """
     Test add_or_update_event successfully posts an event and returns the response data.

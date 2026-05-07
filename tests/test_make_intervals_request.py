@@ -18,6 +18,7 @@ os.environ.setdefault("ATHLETE_ID", "i1")
 
 from intervals_mcp_server import server  # pylint: disable=wrong-import-position
 from intervals_mcp_server.api import client as api_client  # pylint: disable=wrong-import-position
+from intervals_mcp_server.api.client import _get_error_message  # pylint: disable=wrong-import-position
 from intervals_mcp_server.config import Config  # pylint: disable=wrong-import-position
 
 
@@ -99,3 +100,12 @@ def test_make_intervals_request_bad_json(monkeypatch, caplog):
 
     assert result["error"] is True
     assert "Invalid JSON in response" in result["message"]
+
+
+def test_get_error_message_preserves_422_api_detail():
+    """
+    Test that Intervals 422 response details are preserved for MCP users.
+    """
+    result = _get_error_message(422, '{"status":422,"error":"Cannot read Strava activities via the API"}')
+
+    assert result == "422 Unprocessable Entity: Cannot read Strava activities via the API"

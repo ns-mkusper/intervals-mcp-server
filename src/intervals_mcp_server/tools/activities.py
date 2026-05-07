@@ -190,6 +190,15 @@ async def get_activity_details(activity_id: str, api_key: str | None = None) -> 
     if not isinstance(activity_data, dict):
         return f"Invalid activity format for activity {activity_id}."
 
+    if activity_data.get("_note"):
+        return (
+            f"Activity {activity_data.get('id', activity_id)} is source-restricted in the "
+            "Intervals.icu API.\n"
+            f"Source: {activity_data.get('source', 'Unknown')}\n"
+            f"Start Date Local: {activity_data.get('start_date_local', 'Unknown')}\n"
+            f"API Note: {activity_data['_note']}"
+        )
+
     # Return a more detailed view of the activity
     detailed_view = format_activity_summary(activity_data)
 
